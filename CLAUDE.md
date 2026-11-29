@@ -9,7 +9,9 @@ Personal betting ledger: Next.js (App Router, JavaScript), Tailwind v4, Supabase
 
 ## Commands
 
-- `npm ci` then `npm run build` before every push. Do not push a failing build.
+- `npm ci`, `npm test` (Vitest, `lib/*.test.js`), then `npm run build` before every push. Do not push a failing build.
+- A local build needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_KEY`; placeholders are fine for checking the build.
+- Money and date logic in `lib/stats.js` and `lib/format.js` changes only with a test. Dates are Sydney time; weeks start on Monday.
 
 ## Rules
 
