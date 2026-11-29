@@ -1,29 +1,89 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
+/* Two-colour identity: indigo → teal. Green/red are reserved for profit/loss. */
+:root {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --soft: #f1f3f9;
+  --soft2: #eceff6;
+  --ink: #141a2e;
+  --sub: #4a5270;
+  --mute: #8890a8;
+  --line: #e3e6f0;
+  --line2: #d5d9e6;
+  --brand1: #5b4cf0;
+  --brand2: #12b5a5;
+  --brand-ink: #4b3fd8;
+  --brandbg: #eeecff;
+  --up: #0a8f55;
+  --down: #e0413a;
+  --upbg: #e6f6ee;
+  --downbg: #fdecea;
+  --downink: #a3241e;
+  --bar: #b8bdd0;
+  --grid: #eef0f6;
+  color-scheme: light;
+}
+.dark {
+  --bg: #0b0f1c;
+  --surface: #121829;
+  --soft: #182036;
+  --soft2: #1c2540;
+  --ink: #e9ecf7;
+  --sub: #b3bad3;
+  --mute: #7c84a3;
+  --line: #222b45;
+  --line2: #2d3756;
+  --brand1: #7c6cff;
+  --brand2: #2dd4bf;
+  --brand-ink: #a59bff;
+  --brandbg: #221f4a;
+  --up: #34d399;
+  --down: #ff6b61;
+  --upbg: #0f2a22;
+  --downbg: #34191a;
+  --downink: #ffb4ad;
+  --bar: #4a5372;
+  --grid: #1a2238;
+  color-scheme: dark;
+}
+
+@theme inline {
   --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", monospace;
-  --color-ink: #0a0a0a;
-  --color-sub: #3f3f46;
-  --color-mute: #82828c;
-  --color-line: #e4e4e7;
-  --color-line2: #d4d4d8;
-  --color-soft: #fafafa;
-  --color-up: #00873c;
-  --color-down: #d92d20;
-  --color-upbg: #eaf6ee;
-  --color-downbg: #fdeceb;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-soft: var(--soft);
+  --color-soft2: var(--soft2);
+  --color-ink: var(--ink);
+  --color-sub: var(--sub);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-line2: var(--line2);
+  --color-brand: var(--brand-ink);
+  --color-brandbg: var(--brandbg);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-upbg: var(--upbg);
+  --color-downbg: var(--downbg);
+  --color-downink: var(--downink);
+  --color-bar: var(--bar);
 }
 
 @layer base {
-  html { -webkit-tap-highlight-color: transparent; }
-  body { @apply bg-white text-ink font-sans antialiased text-[14px] leading-[1.45]; }
-  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 1px; }
-  ::selection { background: #e4e4e7; }
-  input, select, button { font: inherit; }
+  html { -webkit-tap-highlight-color: transparent; background: var(--bg); }
+  body { @apply bg-bg text-ink font-sans antialiased text-[14px] leading-[1.45]; }
+  :focus-visible { outline: 2px solid var(--brand1); outline-offset: 1px; }
+  ::selection { background: var(--brandbg); }
+  input, select, button, textarea { font: inherit; color: inherit; }
 }
 
 @utility num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap; }
-@utility label { font-size: 11px; line-height: 1; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-mute); font-weight: 500; }
+@utility label { font-size: 11px; line-height: 1; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mute); font-weight: 500; }
+@utility bg-grad { background-image: linear-gradient(120deg, var(--brand1), var(--brand2)); color: #fff; }
+@utility text-grad { background-image: linear-gradient(120deg, var(--brand1), var(--brand2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
+@keyframes sheet-in { from { transform: translateY(28px); opacity: 0; } }
+.sheet-in { animation: sheet-in 0.22s cubic-bezier(0.2, 0.9, 0.2, 1); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

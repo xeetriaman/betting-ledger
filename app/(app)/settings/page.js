@@ -5,7 +5,8 @@ import { supabase } from "@/lib/supabase";
 import { useLedger } from "@/lib/ledger";
 import { fmtDay, dayKey, toLocalInput } from "@/lib/format";
 import { forgetPasskeyHere, friendlyWebAuthnError, passkeySupported, registerPasskey } from "@/lib/passkey";
-import { Button, Panel } from "@/components/ui";
+import { Button, Panel, Segmented } from "@/components/ui";
+import { useTheme } from "@/lib/theme";
 
 export default function SettingsPage() {
   const { user, limit, saveLimit, tx, notify } = useLedger();
@@ -13,6 +14,7 @@ export default function SettingsPage() {
   const [keys, setKeys] = useState([]);
   const [msg, setMsg] = useState("");
   const [canFace, setCanFace] = useState(false);
+  const { theme, setTheme } = useTheme();
 
   const loadKeys = async () => { const { data } = await supabase.from("passkeys").select("id, device, created_at, last_used_at").order("created_at"); setKeys(data || []); };
   useEffect(() => { loadKeys(); setCanFace(passkeySupported()); }, []);
@@ -31,10 +33,14 @@ export default function SettingsPage() {
     <>
       <h1 className="text-[22px] font-semibold tracking-tight mb-4">Settings</h1>
       <div className="grid gap-4 lg:grid-cols-2">
+        <Panel title="Appearance">
+          <p className="text-[13px] text-sub mb-3">System follows your iPhone's light/dark setting.</p>
+          <Segmented value={theme} onChange={setTheme} options={[["light", "Light"], ["dark", "Dark"], ["system", "System"]]} className="w-full grid grid-cols-3 [&>button]:h-10 [&>button]:text-[14px]" />
+        </Panel>
         <Panel title="Weekly deposit limit">
           <p className="text-[13px] text-sub mb-3">Used for the week meter and the warning when you add a deposit. Weeks run Monday to Sunday.</p>
           <form className="flex gap-2" onSubmit={async (e) => { e.preventDefault(); const v = Math.max(0, Math.round(parseFloat(val) * 100) / 100); if (!isNaN(v)) { await saveLimit(v); notify("Limit saved"); } }}>
-            <div className="flex flex-1 items-center border border-line2 rounded-[4px] focus-within:border-ink"><span className="num pl-3 text-mute">$</span><input className="num h-10 flex-1 px-2 outline-none text-[16px]" inputMode="decimal" value={val} onChange={(e) => setVal(e.target.value.replace(/[^0-9.]/g, ""))} aria-label="Weekly limit" /></div>
+            <div className="flex flex-1 items-center border border-line2 rounded-[10px] focus-within:border-brand"><span className="num pl-3 text-mute">$</span><input className="num h-10 flex-1 px-2 outline-none text-[16px]" inputMode="decimal" value={val} onChange={(e) => setVal(e.target.value.replace(/[^0-9.]/g, ""))} aria-label="Weekly limit" /></div>
             <Button>Save</Button>
           </form>
         </Panel>

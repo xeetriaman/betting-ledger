@@ -20,7 +20,7 @@ function FaceStrip() {
   useEffect(() => { try { setShow(passkeySupported() && !hasPasskeyHere() && localStorage.getItem("ledger.faceid.skip") !== "1"); } catch {} }, []);
   if (!show) return null;
   return (
-    <div className="flex items-center gap-3 border border-line rounded-[4px] px-3 py-2.5 mb-4 bg-soft">
+    <div className="flex items-center gap-3 border border-line rounded-[10px] px-3 py-2.5 mb-4 bg-soft">
       <ScanFace size={18} />
       <span className="flex-1 text-[13px]">{msg || "Turn on Face ID to sign in without a password."}</span>
       <Button size="sm" onClick={async () => { try { await registerPasskey(); setShow(false); } catch (e) { setMsg(friendlyWebAuthnError(e)); } }}>Turn on</Button>
@@ -62,7 +62,7 @@ export default function Overview() {
         <div><div className="label mb-1.5">{fmtDay(today, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div><h1 className="text-[22px] font-semibold tracking-tight">Overview</h1></div>
         <Segmented value={range} onChange={setRange} options={RANGES} />
       </div>
-      {error && <div className="border border-down/30 bg-downbg text-down rounded-[4px] p-2.5 mb-4 text-[13px]">{error}</div>}
+      {error && <div className="border border-down/30 bg-downbg text-down rounded-[10px] p-2.5 mb-4 text-[13px]">{error}</div>}
       <FaceStrip />
 
       <Kpis items={[
@@ -86,7 +86,7 @@ export default function Overview() {
             {week.days.map((d, i) => (
               <div key={d.k} className="flex flex-col items-center justify-end h-full gap-1" title={`${fmtDay(d.k)} ${money(d.dep)}`}>
                 <span className="num text-[10px] text-mute">{d.dep ? Math.round(d.dep) : ""}</span>
-                <span className={cn("w-full max-w-7 rounded-[2px]", d.dep > limit ? "bg-down" : d.dep ? "bg-zinc-400" : "bg-soft border border-line")} style={{ height: Math.max(3, Math.round((d.dep / dayMax) * 72)) }} />
+                <span className={cn("w-full max-w-7 rounded-[2px]", d.dep > limit ? "bg-down" : d.dep ? "bg-bar" : "bg-soft border border-line")} style={{ height: Math.max(3, Math.round((d.dep / dayMax) * 72)) }} />
                 <span className={cn("text-[10.5px]", d.k === today ? "text-ink font-semibold" : "text-mute")}>{"MTWTFSS"[i]}</span>
               </div>
             ))}

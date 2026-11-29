@@ -31,11 +31,11 @@ export default function Activity() {
       </div>
       <div className="flex flex-col md:flex-row gap-2 mb-4">
         <label className="relative flex-1"><Search size={15} className="absolute left-3 top-3 text-mute" />
-          <input className="h-10 w-full rounded-[4px] border border-line2 pl-9 pr-3 text-[16px] md:text-[14px] outline-none focus:border-ink" placeholder="Search app, note or amount" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
+          <input className="h-10 w-full rounded-[10px] border border-line2 pl-9 pr-3 text-[16px] md:text-[14px] outline-none focus:border-brand" placeholder="Search app, note or amount" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
         </label>
-        <div className="flex border border-line2 rounded-[4px] overflow-x-auto">
-          <button onClick={() => setApp("")} className={cn("h-10 px-3 text-[12.5px] border-r border-line2", !app ? "bg-ink text-white" : "text-sub")}>All</button>
-          {APPS.map((a) => <button key={a.id} onClick={() => setApp(app === a.id ? "" : a.id)} className={cn("h-10 px-3 text-[12.5px] border-r border-line2 last:border-r-0 inline-flex items-center gap-1.5 whitespace-nowrap", app === a.id ? "bg-ink text-white" : "text-sub")}><AppTag app={a.id} size={16} />{a.id === "Promo" ? "Promo" : a.name}</button>)}
+        <div className="flex border border-line2 rounded-[10px] overflow-x-auto">
+          <button onClick={() => setApp("")} className={cn("h-10 px-3 text-[12.5px] border-r border-line2", !app ? "bg-grad" : "text-sub")}>All</button>
+          {APPS.map((a) => <button key={a.id} onClick={() => setApp(app === a.id ? "" : a.id)} className={cn("h-10 px-3 text-[12.5px] border-r border-line2 last:border-r-0 inline-flex items-center gap-1.5 whitespace-nowrap", app === a.id ? "bg-grad" : "text-sub")}><AppTag app={a.id} size={16} />{a.id === "Promo" ? "Promo" : a.name}</button>)}
         </div>
       </div>
       <Kpis cols="md:grid-cols-4" className="mb-4" items={[

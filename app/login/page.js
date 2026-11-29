@@ -7,7 +7,7 @@ import { friendlyWebAuthnError, hasPasskeyHere, passkeySupported, signInWithPass
 import { Wordmark } from "@/components/Shell";
 import { Button, cn } from "@/components/ui";
 
-const field = "h-11 w-full rounded-[4px] border border-line2 bg-white px-3 text-[16px] outline-none focus:border-ink";
+const field = "h-11 w-full rounded-[10px] border border-line2 bg-surface px-3 text-[16px] outline-none focus:border-brand";
 
 export default function Login() {
   const router = useRouter();
@@ -41,7 +41,7 @@ export default function Login() {
 
   return (
     <main className="min-h-dvh grid place-items-center p-5 bg-soft">
-      <div className="w-full max-w-[380px] border border-line rounded-[4px] bg-white">
+      <div className="w-full max-w-[380px] border border-line rounded-[10px] bg-surface">
         <div className="h-12 px-4 flex items-center border-b border-line"><Wordmark /></div>
         <div className="p-4 grid gap-3">
           <div><h1 className="text-[20px] font-semibold tracking-tight">{mode === "up" ? "Create your ledger" : "Sign in"}</h1><p className="text-[13px] text-mute">Deposits and withdrawals across every app.</p></div>

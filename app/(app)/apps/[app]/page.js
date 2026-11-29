@@ -72,14 +72,14 @@ export default function AppPage() {
         </Panel>
         <div className="grid gap-4 content-start">
           <Panel title="When you deposit" right={<span className="num text-[11px] text-mute">{deps.filter((d) => !d.approx).length} timed</span>}><Heatmap grid={heatmap(scoped)} /></Panel>
-          <Panel title="Deposit size"><Bars color="#3f3f46" rows={sizes(scoped).map((s) => ({ k: s.name, v: s.sum, lab: `${s.n} · ${money(s.sum, 0)}` }))} /></Panel>
+          <Panel title="Deposit size"><Bars color="var(--sub)" rows={sizes(scoped).map((s) => ({ k: s.name, v: s.sum, lab: `${s.n} · ${money(s.sum, 0)}` }))} /></Panel>
         </div>
       </div>
 
       {pats.length > 0 && (
         <Panel className="mt-4" title="Patterns" flush>
           <div className="grid md:grid-cols-5 gap-px bg-line">
-            {pats.map((p) => <div key={p.k} className="bg-white p-3"><div className="font-medium text-[13.5px] leading-snug">{p.title}</div><div className="text-[12.5px] text-mute mt-1">{p.body}</div></div>)}
+            {pats.map((p) => <div key={p.k} className="bg-surface p-3"><div className="font-medium text-[13.5px] leading-snug">{p.title}</div><div className="text-[12.5px] text-mute mt-1">{p.body}</div></div>)}
           </div>
         </Panel>
       )}
