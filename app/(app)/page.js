@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ScanFace, X } from "lucide-react";
+import { FileUp, Plus, ScanFace, X } from "lucide-react";
 import { useLedger } from "@/lib/ledger";
 import { fmtDay, money, signed, todayKey } from "@/lib/format";
 import { byApp, cumulative, dated, inRange, monthly, thisWeek, totals } from "@/lib/stats";
@@ -31,7 +31,7 @@ function FaceStrip() {
 
 export default function Overview() {
   const router = useRouter();
-  const { tx, limit, loading, error } = useLedger();
+  const { tx, limit, loading, error, setSheet } = useLedger();
   const [range, setRange] = useState("all");
   const scoped = useMemo(() => inRange(tx, range), [tx, range]);
   const t = useMemo(() => totals(scoped), [scoped]);
@@ -54,6 +54,19 @@ export default function Overview() {
   ], [allDep]);
 
   if (loading) return <div className="grid gap-4"><Skeleton className="h-24" /><Skeleton className="h-72" /><Skeleton className="h-60" /></div>;
+  if (!tx.length && !error) return (
+    <>
+      <FaceStrip />
+      <section className="border border-line rounded-[10px] bg-surface px-5 py-10 md:py-14 max-w-[560px] mx-auto mt-6">
+        <h1 className="text-[22px] font-semibold tracking-tight">Your ledger is empty</h1>
+        <p className="text-sub text-[14px] mt-2 leading-relaxed">Bring in your history from a bookmaker statement, CSV or screenshot, or log your first deposit by hand. Everything stays in your account only.</p>
+        <div className="flex flex-col sm:flex-row gap-2 mt-6">
+          <Link href="/import" className="sm:flex-1"><Button size="lg" className="w-full"><FileUp size={17} />Import a statement</Button></Link>
+          <Button size="lg" variant="outline" className="sm:flex-1" onClick={() => setSheet({ mode: "add" })}><Plus size={17} />Add an entry</Button>
+        </div>
+      </section>
+    </>
+  );
   const dayMax = Math.max(limit / 2, ...week.days.map((d) => d.dep), 1);
 
   return (

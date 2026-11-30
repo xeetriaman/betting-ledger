@@ -29,8 +29,8 @@ export function Panel({ title, right, children, className, bodyClass, flush }) {
     <section className={cn("border border-line rounded-[10px] bg-surface min-w-0", className)}>
       {(title || right) && (
         <header className="flex items-center justify-between gap-3 h-10 px-3 border-b border-line bg-soft">
-          <h2 className="label">{title}</h2>
-          <div className="flex items-center gap-2">{right}</div>
+          <h2 className="label min-w-0 truncate">{title}</h2>
+          <div className="flex items-center gap-2 shrink-0">{right}</div>
         </header>
       )}
       <div className={cn(!flush && "p-3", bodyClass)}>{children}</div>

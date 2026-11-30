@@ -3,7 +3,7 @@
 // so the form sits at the top with Save always visible above the keyboard.
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Trash2 } from "lucide-react";
-import { APPS, label } from "@/lib/apps";
+import { APPS, PROMO_APPS, label } from "@/lib/apps";
 import { useLedger } from "@/lib/ledger";
 import { fromLocalInput, money, toLocalInput } from "@/lib/format";
 import { thisWeek } from "@/lib/stats";
@@ -41,7 +41,14 @@ export default function EntrySheet() {
     return () => { html.style.overflow = prev; window.removeEventListener("keydown", onKey); };
   }, [sheet, editing, setSheet]);
 
-  const promos = useMemo(() => { const s = []; for (const t of tx) if (t.app === "Promo" && t.promo && !s.includes(t.promo)) s.push(t.promo); return s.slice(0, 8); }, [tx]);
+  // Recently used promo apps first, then the rest of the list; typing filters it.
+  const promos = useMemo(() => {
+    const s = [];
+    for (const t of tx) if (t.app === "Promo" && t.promo && !s.includes(t.promo)) s.push(t.promo);
+    const all = [...s, ...PROMO_APPS.filter((p) => !s.includes(p))];
+    const q = promo.trim().toLowerCase();
+    return q && !all.some((p) => p.toLowerCase() === q) ? all.filter((p) => p.toLowerCase().includes(q)) : all;
+  }, [tx, promo]);
   const week = useMemo(() => thisWeek(tx).total, [tx]);
   if (!sheet) return null;
 
@@ -112,7 +119,7 @@ export default function EntrySheet() {
           {app === "Promo" && (
             <div>
               <input className={field} value={promo} onChange={(e) => setPromo(e.target.value)} placeholder="Promo app name, e.g. Boost Bet" aria-label="Promo app name" />
-              {promos.length > 0 && <div className="flex flex-wrap gap-1.5 mt-2">{promos.map((p) => <button type="button" key={p} onClick={() => setPromo(p)} className={cn("h-8 px-3 rounded-full border text-[12.5px]", promo === p ? "bg-grad border-transparent" : "border-line2 text-sub bg-surface")}>{p}</button>)}</div>}
+              {promos.length > 0 && <div className="flex flex-wrap gap-1.5 mt-2 max-h-[120px] overflow-y-auto">{promos.map((p) => <button type="button" key={p} onClick={() => setPromo(p)} className={cn("h-8 px-3 rounded-full border text-[12.5px]", promo === p ? "bg-grad border-transparent" : "border-line2 text-sub bg-surface")}>{p}</button>)}</div>}
             </div>
           )}
 
