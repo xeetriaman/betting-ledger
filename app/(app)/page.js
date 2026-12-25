@@ -4,12 +4,13 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { FileArrowUp, Plus, ScanSmiley, X } from "@phosphor-icons/react";
 import { useLedger } from "@/lib/ledger";
-import { fmtDay, money, signed, todayKey } from "@/lib/format";
-import { byApp, cumulative, dated, inRange, thisWeek, totals } from "@/lib/stats";
+import { money, signed } from "@/lib/format";
+import { byApp, cumulative, dated, inRange, totals } from "@/lib/stats";
 import { friendlyWebAuthnError, hasPasskeyHere, passkeySupported, registerPasskey } from "@/lib/passkey";
 import { NetLine } from "@/components/Charts";
 import DataTable from "@/components/DataTable";
 import TxTable from "@/components/TxTable";
+import { GoalsAndBreaks, MonthTracker, WeekTracker } from "@/components/Trackers";
 import { AppTag, Button, Panel, Segmented, Skeleton, cn, toneOf } from "@/components/ui";
 
 const RANGES = [["week", "Week"], ["month", "Month"], ["30d", "30 days"], ["all", "All"]];
@@ -32,15 +33,13 @@ function FaceStrip() {
 
 export default function Overview() {
   const router = useRouter();
-  const { tx, limit, loading, error, setSheet } = useLedger();
+  const { tx, loading, error, setSheet } = useLedger();
   const [range, setRange] = useState("all");
   const scoped = useMemo(() => inRange(tx, range), [tx, range]);
   const t = useMemo(() => totals(scoped), [scoped]);
   const curve = useMemo(() => cumulative(scoped), [scoped]);
   const apps = useMemo(() => byApp(tx), [tx]);
-  const week = useMemo(() => thisWeek(tx), [tx]);
   const allDep = apps.reduce((s, a) => s + a.dep, 0) || 1;
-  const today = todayKey();
 
   const appCols = useMemo(() => [
     { id: "app", header: "App", accessorFn: (r) => r.app.name, cell: ({ row: { original: r } }) => <span className="inline-flex items-center gap-3 font-medium"><AppTag app={r.app.id} size={28} />{r.app.name}</span> },
@@ -66,7 +65,6 @@ export default function Overview() {
       </section>
     </>
   );
-  const dayMax = Math.max(limit / 2, ...week.days.map((d) => d.dep), 1);
 
   return (
     <>
@@ -76,30 +74,21 @@ export default function Overview() {
 
       <section aria-label="Profit and loss">
         <div className="label">{NET[range]}</div>
-        <div className={cn("whitespace-nowrap text-[42px] font-semibold tracking-[-0.02em] leading-[1.15]", toneOf(t.net))}>{signed(t.net)}</div>
-        <div className="text-mute text-[13px] mb-4">Deposited {money(t.dep)}, withdrew {money(t.wd)}</div>
+        <div className={cn("amt whitespace-nowrap text-[42px] font-semibold tracking-[-0.02em] leading-[1.15]", toneOf(t.net))}>{signed(t.net)}</div>
+        <div className="amt text-mute text-[13px] mb-4">Deposited {money(t.dep)}, withdrew {money(t.wd)}</div>
         <NetLine key={range} data={curve} />
         <Segmented value={range} onChange={setRange} options={RANGES} className="mt-3 w-full md:w-auto grid grid-cols-4 md:inline-flex" />
       </section>
 
-      <div className="grid gap-x-12 gap-y-10 mt-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <Panel title="Apps" right={<Link href="/insights" className="text-[13px] font-semibold text-brand hover:underline underline-offset-4">Compare</Link>}>
-          <DataTable columns={appCols} data={apps} initialSort={[{ id: "in", desc: true }]} onRowClick={(r) => router.push(`/apps/${r.app.slug}`)} />
-        </Panel>
-        <Panel title="This week" right={<span className={cn("num text-[15px] font-semibold", week.total > limit ? "text-down" : "text-sub")}>{money(week.total)}</span>}>
-          <div className="grid grid-cols-7 gap-1.5 items-end h-32">
-            {week.days.map((d, i) => (
-              <div key={d.k} className="flex flex-col items-center justify-end h-full gap-1" title={`${fmtDay(d.k)} ${money(d.dep)}`}>
-                <span className="num text-[13px] text-mute">{d.dep ? Math.round(d.dep) : ""}</span>
-                <span className={cn("w-full max-w-8 rounded-[6px]", d.dep > limit ? "bg-down" : d.dep ? "bg-bar" : "bg-soft2")} style={{ height: Math.max(3, Math.round((d.dep / dayMax) * 72)) }} />
-                <span className={cn("text-[13px]", d.k === today ? "text-ink font-semibold" : "text-mute")}>{"MTWTFSS"[i]}</span>
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 h-2 bg-soft2 rounded-full overflow-hidden"><i className={cn("block h-full rounded-full", week.total > limit ? "bg-down" : "bg-fill")} style={{ width: `${Math.min(100, (week.total / (limit || 1)) * 100)}%` }} /></div>
-          <div className="flex justify-between text-[13px] text-mute mt-2"><span className="num">{week.total > limit ? `${money(week.total - limit)} over` : `${money(limit - week.total)} left`}</span><span className="num">Limit {money(limit, 0)}</span></div>
-        </Panel>
+      <div className="grid gap-x-12 gap-y-10 mt-10 md:grid-cols-2">
+        <WeekTracker />
+        <MonthTracker />
       </div>
+      <GoalsAndBreaks />
+
+      <Panel className="mt-10" title="Apps" right={<Link href="/insights" className="text-[13px] font-semibold text-brand hover:underline underline-offset-4">Compare</Link>}>
+        <DataTable columns={appCols} data={apps} initialSort={[{ id: "in", desc: true }]} onRowClick={(r) => router.push(`/apps/${r.app.slug}`)} />
+      </Panel>
 
       <Panel className="mt-10" title="Recent activity" right={<Link href="/activity" className="text-[13px] font-semibold text-brand hover:underline underline-offset-4">See all</Link>}>
         <TxTable rows={dated(tx)} limit={10} />

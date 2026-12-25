@@ -5,14 +5,14 @@ import { useEffect, useMemo, useState } from "react";
 import { Trash, Warning } from "@phosphor-icons/react";
 import { APPS, PROMO_APPS, label } from "@/lib/apps";
 import { useLedger } from "@/lib/ledger";
-import { fromLocalInput, money, toLocalInput } from "@/lib/format";
-import { thisWeek } from "@/lib/stats";
+import { dayKey, fmtDay, fromLocalInput, money, toLocalInput, todayKey, weekKey } from "@/lib/format";
+import { thisMonth, thisWeek } from "@/lib/stats";
 import { AppTag, Button, Segmented, cn } from "./ui";
 
 const field = "h-12 w-full min-w-0 rounded-[12px] border border-line2 bg-surface px-3 text-[16px] outline-none focus:border-brand";
 
 export default function EntrySheet() {
-  const { sheet, setSheet, tx, limit, add, update, remove, notify } = useLedger();
+  const { sheet, setSheet, tx, limit, settings, onBreak, add, update, remove, notify } = useLedger();
   const editing = sheet?.mode === "edit" ? sheet.row : null;
   const [type, setType] = useState("deposit");
   const [app, setApp] = useState("bet365");
@@ -23,6 +23,7 @@ export default function EntrySheet() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [confirmDel, setConfirmDel] = useState(false);
+  const [wait, setWait] = useState(null); // seconds left in the pause; null = not started
 
   useEffect(() => {
     if (!sheet) return;
@@ -34,13 +35,19 @@ export default function EntrySheet() {
     setAmount(r ? String(Number(r.amount)) : "");
     setWhen(toLocalInput(r?.occurred_at || new Date()));
     setNote(r?.note || "");
-    setErr(""); setConfirmDel(false); setBusy(false);
+    setErr(""); setConfirmDel(false); setBusy(false); setWait(null);
     const html = document.documentElement, prev = html.style.overflow;
     html.style.overflow = "hidden";
     const onKey = (e) => e.key === "Escape" && setSheet(null);
     window.addEventListener("keydown", onKey);
     return () => { html.style.overflow = prev; window.removeEventListener("keydown", onKey); };
   }, [sheet, editing, setSheet]);
+
+  useEffect(() => {
+    if (!wait) return;
+    const id = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(id);
+  }, [wait]);
 
   // Recently used promo apps first, then the rest of the list; typing filters it.
   const promos = useMemo(() => {
@@ -51,22 +58,35 @@ export default function EntrySheet() {
     return q && !all.some((p) => p.toLowerCase() === q) ? all.filter((p) => p.toLowerCase().includes(q)) : all;
   }, [tx, promo]);
   const week = useMemo(() => thisWeek(tx).total, [tx]);
+  const monthLoss = useMemo(() => -thisMonth(tx).net, [tx]);
   if (!sheet) return null;
 
   const value = Math.round(parseFloat(amount) * 100) / 100;
   const valid = value > 0 && value < 1e6 && (app !== "Promo" || promo.trim()) && when;
-  const after = week + (type === "deposit" && !editing ? value || 0 : 0);
-  const over = type === "deposit" && !editing && value > 0 && after > limit;
+  // Limits only apply to new deposits dated in the current week or month, not to old ones being caught up.
+  const day = when ? dayKey(fromLocalInput(when)) : "";
+  const newDeposit = type === "deposit" && !editing && value > 0;
+  const cap = settings.monthly_loss_cap;
+  const overWeek = newDeposit && day >= weekKey(new Date()) ? week + value - limit : 0;
+  const overMonth = newDeposit && cap && day.slice(0, 7) === todayKey().slice(0, 7) ? monthLoss + value - cap : 0;
+  const warnings = [
+    newDeposit && onBreak && day === todayKey() && <>You're on a break until <b>{fmtDay(settings.break_until, { weekday: "long", day: "numeric", month: "long" })}</b>.</>,
+    overWeek > 0.004 && <>This puts you <b className="num">{money(overWeek)}</b> over your {money(limit, 0)} weekly limit.</>,
+    overMonth > 0.004 && <>This could put you <b className="num">{money(overMonth)}</b> past your {money(cap, 0)} monthly loss cap.</>,
+  ].filter(Boolean);
+  const paused = warnings.length > 0 && wait !== 0;
+  const saveLabel = busy ? "Saving…" : wait > 0 && paused ? `Wait ${wait}s` : null;
 
   async function save(e) {
     e?.preventDefault();
     if (!valid || busy) return;
     document.activeElement?.blur();
+    if (paused) { if (wait === null) setWait(10); return; }
     setBusy(true); setErr("");
     const row = { type, app, promo: app === "Promo" ? promo.trim().slice(0, 40) : null, amount: value, occurred_at: fromLocalInput(when), note: note.trim().slice(0, 200) || null };
     try {
       if (editing) { await update(editing.id, row); notify("Changes saved"); }
-      else { const saved = await add({ ...row, source: "app" }); notify(`${type === "deposit" ? "Deposit" : "Withdrawal"} ${money(value)} saved`, async () => { await remove(saved.id); notify("Undone"); }); }
+      else { const saved = await add({ ...row, source: "app" }); notify(`${type === "deposit" ? "Deposit" : "Withdrawal"} saved`, async () => { await remove(saved.id); notify("Undone"); }); }
       setSheet(null);
     } catch (e2) { setErr(e2.message); setBusy(false); }
   }
@@ -84,7 +104,7 @@ export default function EntrySheet() {
         <div className="mx-auto max-w-[560px] h-14 px-5 grid grid-cols-[1fr_auto_1fr] items-center">
           <button type="button" className="justify-self-start text-[15px] font-semibold text-brand" onClick={() => setSheet(null)}>Cancel</button>
           <h2 className="text-[17px] font-semibold">{editing ? "Edit entry" : "New entry"}</h2>
-          <Button size="sm" className="justify-self-end px-4" onClick={save} disabled={!valid || busy}>{busy ? "Saving…" : "Save"}</Button>
+          <Button size="sm" className="justify-self-end px-4" onClick={save} disabled={!valid || busy || (paused && wait > 0)}>{saveLabel || "Save"}</Button>
         </div>
       </header>
 
@@ -97,11 +117,11 @@ export default function EntrySheet() {
             <div className="flex items-baseline gap-1">
               <span className="text-[42px] font-semibold text-mute">$</span>
               <input autoFocus={!editing} inputMode="decimal" enterKeyHint="done" placeholder="0.00" value={amount} aria-label="Amount in dollars"
-                onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1").replace(/(\.\d{2}).+/, "$1"))}
+                onChange={(e) => { setWait(null); setAmount(e.target.value.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1").replace(/(\.\d{2}).+/, "$1")); }}
                 className={cn("h-14 flex-1 min-w-0 w-full bg-transparent text-[42px] font-semibold tracking-[-0.02em] outline-none placeholder:text-line2", type === "deposit" ? "text-down" : "text-up")} />
             </div>
             <div className="grid grid-cols-4 gap-2 mt-2">
-              {[10, 20, 50, 100].map((v) => <button type="button" key={v} onClick={() => setAmount(String(Math.round(((parseFloat(amount) || 0) + v) * 100) / 100))} className="h-11 rounded-[12px] bg-soft2 num text-[15px] font-medium active:scale-95 transition-transform">+{v}</button>)}
+              {[10, 20, 50, 100].map((v) => <button type="button" key={v} onClick={() => { setWait(null); setAmount(String(Math.round(((parseFloat(amount) || 0) + v) * 100) / 100)); }} className="h-11 rounded-[12px] bg-soft2 num text-[15px] font-medium active:scale-95 transition-transform">+{v}</button>)}
             </div>
           </div>
 
@@ -124,7 +144,12 @@ export default function EntrySheet() {
             </div>
           )}
 
-          {over && <div className="flex gap-2 items-start rounded-[12px] bg-downbg text-downink p-3"><Warning size={20} className="shrink-0 mt-0.5" /><span>This takes your week to <b className="num">{money(after)}</b>, <b className="num">{money(after - limit)}</b> over your {money(limit, 0)} limit.</span></div>}
+          {warnings.length > 0 && (
+            <div className="flex gap-2 items-start rounded-[12px] bg-downbg text-downink p-3" role="status">
+              <Warning size={20} className="shrink-0 mt-0.5" />
+              <div className="grid gap-1">{warnings.map((w, i) => <span key={i}>{w}</span>)}{wait !== null && <span>Haven't sent the money yet? You can still cancel.</span>}</div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="min-w-0"><span className="label block mb-2">Date & time</span><input type="datetime-local" className={field} value={when} onChange={(e) => setWhen(e.target.value)} required /></label>
@@ -133,7 +158,7 @@ export default function EntrySheet() {
           {editing?.approx && <p className="text-[13px] text-mute -mt-2">From {editing.note || "a monthly total"}. Exact date unknown.</p>}
           {err && <p className="text-down text-[13px]" role="alert">{err}</p>}
 
-          <Button size="lg" className="w-full" disabled={!valid || busy}>{busy ? "Saving…" : editing ? "Save changes" : `Save ${type}`}</Button>
+          <Button size="lg" className="w-full" disabled={!valid || busy || (paused && wait > 0)}>{saveLabel || (editing ? "Save changes" : warnings.length && wait === 0 ? "Save anyway" : `Save ${type}`)}</Button>
           {editing && <Button type="button" variant="danger" size="lg" className="w-full" onClick={del} disabled={busy}><Trash size={16} />{confirmDel ? `Tap again to delete ${label(editing)} ${money(editing.amount)}` : "Delete entry"}</Button>}
         </div>
       </form>

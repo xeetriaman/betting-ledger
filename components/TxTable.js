@@ -29,7 +29,7 @@ export default function TxTable({ rows, limit }) {
         </span>
       ) },
     { id: "type", header: "Type", accessorKey: "type", cell: ({ getValue }) => <Direction type={getValue()} />, meta: { className: "hidden md:table-cell" } },
-    { id: "date", header: "Date", accessorFn: (t) => t.occurred_at, sortingFn: "datetime", cell: ({ row: { original: t } }) => <span className="num text-sub">{when(t)}{t.approx && <span className="text-mute"> (total)</span>}</span>, meta: { className: "hidden md:table-cell" } },
+    { id: "date", header: "Date", accessorFn: (t) => t.occurred_at, sortingFn: "datetime", cell: ({ row: { original: t } }) => <span className="text-sub">{when(t)}{t.approx && <span className="text-mute"> (total)</span>}</span>, meta: { className: "hidden md:table-cell" } },
     { id: "amount", header: "Amount", accessorFn: (t) => (t.type === "deposit" ? -1 : 1) * Number(t.amount), meta: { align: "right", className: "max-lg:pr-0" },
       cell: ({ getValue }) => { const v = getValue(); return <span className={cn("num font-semibold", v < 0 ? "text-down" : "text-up")}>{v < 0 ? "−" : "+"}{money(v)}</span>; } },
     { id: "note", header: "Note", accessorKey: "note", enableSorting: false, cell: ({ getValue }) => <span className="text-mute truncate block max-w-[220px]">{getValue() || ""}</span>, meta: { className: "hidden lg:table-cell" } },

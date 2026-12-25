@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Toaster } from "sonner";
-import { ChartBar, FileArrowUp, GearSix, House, ListBullets, Moon, Plus, Sun } from "@phosphor-icons/react";
+import { ChartBar, Eye, EyeSlash, FileArrowUp, GearSix, House, ListBullets, Moon, Plus, Sun } from "@phosphor-icons/react";
 import { useTheme } from "@/lib/theme";
+import { usePrivate } from "@/lib/private";
 import { useLedger } from "@/lib/ledger";
 import EntrySheet from "./EntrySheet";
 import { Button, cn } from "./ui";
@@ -25,6 +26,11 @@ function ThemeButton() {
   return <button aria-label={dark ? "Light theme" : "Dark theme"} onClick={() => setTheme(dark ? "light" : "dark")} className={iconButton}>{dark ? <Sun size={20} /> : <Moon size={20} />}</button>;
 }
 
+function PrivateButton() {
+  const [on, toggle] = usePrivate();
+  return <button aria-label="Private mode" aria-pressed={on} title={on ? "Show amounts" : "Hide amounts"} onClick={toggle} className={cn(iconButton, on && "text-brand")}>{on ? <EyeSlash size={20} /> : <Eye size={20} />}</button>;
+}
+
 export default function Shell({ children }) {
   const path = usePathname();
   const { setSheet } = useLedger();
@@ -38,6 +44,7 @@ export default function Shell({ children }) {
             {NAV.map(([href, l]) => <Link key={href} href={href} className={cn("flex items-center border-b-2 -mb-px", on(href) ? "border-brand text-brand font-semibold" : "border-transparent text-mute hover:text-ink")}>{l}</Link>)}
           </nav>
           <div className="flex-1" />
+          <PrivateButton />
           <ThemeButton />
           <Link href="/settings" aria-label="Settings" className={cn(iconButton, "md:hidden", on("/settings") && "text-brand")}><GearSix size={22} /></Link>
           <Button size="sm" className="hidden md:inline-flex ml-2" onClick={() => setSheet({ mode: "add" })}><Plus size={16} weight="bold" />New entry</Button>

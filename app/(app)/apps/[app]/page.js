@@ -13,9 +13,9 @@ import TxTable from "@/components/TxTable";
 import { AppTag, Button, Kpis, Panel, Segmented, Skeleton, cn, toneOf } from "@/components/ui";
 
 const RANGES = [["all", "All"], ["90d", "90 days"], ["30d", "30 days"]];
-const moneyCol = (id, header, key) => ({ id, header, accessorKey: key, meta: { align: "right" }, cell: ({ getValue }) => <span className="num">{money(getValue())}</span> });
+const moneyCol = (id, header, key) => ({ id, header, accessorKey: key, meta: { align: "right", className: key === "wd" && "max-sm:hidden" }, cell: ({ getValue }) => <span className="num">{money(getValue())}</span> });
 const netCol = { id: "net", header: "Net", accessorKey: "net", meta: { align: "right" }, cell: ({ getValue }) => <span className={cn("num font-semibold", toneOf(getValue()))}>{signed(getValue())}</span> };
-const monthCols = [{ id: "m", header: "Month", accessorKey: "k", cell: ({ getValue }) => fmtMonth(getValue(), true) }, moneyCol("in", "Deposited", "dep"), moneyCol("out", "Withdrawn", "wd"), netCol];
+const monthCols = [{ id: "m", header: "Month", accessorKey: "k", cell: ({ getValue }) => fmtMonth(getValue()) }, moneyCol("in", "Deposited", "dep"), moneyCol("out", "Withdrawn", "wd"), netCol];
 const siteCols = [{ id: "name", header: "Promo app", accessorKey: "name", cell: ({ row: { original: s } }) => <span className="inline-flex items-center gap-3"><AppTag app="Promo" name={s.name} size={28} />{s.name}</span> }, moneyCol("in", "Deposited", "dep"), moneyCol("out", "Withdrawn", "wd"), netCol];
 
 export default function AppPage() {
@@ -71,7 +71,7 @@ export default function AppPage() {
           <DataTable columns={monthCols} data={[...months].reverse()} />
         </Panel>
         <div className="grid gap-10 content-start">
-          <Panel title="When you deposit" right={<span className="num text-[13px] text-mute">{deps.filter((d) => !d.approx).length} timed</span>}><Heatmap grid={heatmap(scoped)} /></Panel>
+          <Panel title="When you deposit" right={<span className="text-[13px] text-mute">{deps.filter((d) => !d.approx).length} timed</span>}><Heatmap grid={heatmap(scoped)} /></Panel>
           <Panel title="Deposit size"><Bars color="var(--bar)" rows={sizes(scoped).map((s) => ({ k: s.name, v: s.sum, lab: `${s.n} · ${money(s.sum, 0)}` }))} /></Panel>
         </div>
       </div>
@@ -79,7 +79,7 @@ export default function AppPage() {
       {pats.length > 0 && (
         <Panel className="mt-10" title="Patterns">
           <div className="grid md:grid-cols-2 gap-x-12">
-            {pats.map((p) => <div key={p.k} className="py-3 border-b border-line"><div className="font-medium text-[13px] leading-snug">{p.title}</div><div className="text-[13px] text-mute mt-1">{p.body}</div></div>)}
+            {pats.map((p) => <div key={p.k} className="py-3 border-b border-line"><div className="font-medium text-[13px] leading-snug">{p.title}</div><div className={cn("text-[13px] text-mute mt-1", p.body.includes("$") && "amt")}>{p.body}</div></div>)}
           </div>
         </Panel>
       )}

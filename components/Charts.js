@@ -24,7 +24,7 @@ export function NetLine({ data, height = 240 }) {
           <XAxis dataKey="k" tickFormatter={(k) => fmtDay(k)} tick={TICK} tickLine={false} axisLine={false} minTickGap={48} tickMargin={14} height={40} />
           <YAxis orientation="right" tick={TICK} tickLine={false} axisLine={false} width={52} tickFormatter={yfmt} tickCount={4} />
           <ReferenceLine y={0} stroke="var(--line2)" />
-          <Tooltip cursor={{ stroke: "var(--line2)" }} content={<Tip render={(p) => <><div className="text-mute">{p.label}</div><div className={cn("text-[17px] font-semibold", p.net < 0 ? "text-down" : "text-up")}>{signed(p.net)}</div><div className="text-mute num">{signed(p.day)} that day</div></>} />} />
+          <Tooltip cursor={{ stroke: "var(--line2)" }} content={<Tip render={(p) => <><div className="text-mute">{p.label}</div><div className={cn("amt text-[17px] font-semibold", p.net < 0 ? "text-down" : "text-up")}>{signed(p.net)}</div><div className="text-mute num">{signed(p.day)} that day</div></>} />} />
           <Line type="linear" dataKey="net" stroke="var(--brand)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" dot={false} activeDot={{ r: 5, fill: "var(--brand)", stroke: "var(--bg)", strokeWidth: 2 }} animationDuration={500} animationEasing="ease-out" />
           <ReferenceDot x={last.k} y={last.net} r={4} fill="var(--brand)" stroke="none" />
         </LineChart>
@@ -80,13 +80,13 @@ export function Heatmap({ grid }) {
     <div>
       <div className="grid gap-1 text-[13px] text-mute" style={{ gridTemplateColumns: "32px repeat(6, minmax(0,1fr))" }}>
         <span />
-        {BLOCKS.map((b) => <span key={b} className="text-center pb-1 num text-[13px]">{b}</span>)}
+        {BLOCKS.map((b) => <span key={b} className="text-center pb-1 text-[13px]">{b}</span>)}
         {grid.map((row, d) => [
           <span key={"d" + d} className="flex items-center">{DAYS[d]}</span>,
           ...row.map((c, b) => (
             <button key={`${d}-${b}`} onMouseEnter={() => setSel([d, b])} onClick={() => setSel([d, b])}
               aria-label={`${DAYL[d]} ${BLOCKS[b]}: ${c.n} deposits, ${money(c.sum)}`}
-              className={cn("h-9 rounded-[8px] num text-[13px] text-transparent hover:text-ink", sel?.[0] === d && sel?.[1] === b && "outline outline-[1.5px] outline-brand text-ink")}
+              className={cn("h-9 rounded-[8px] text-[13px] text-transparent hover:text-ink", sel?.[0] === d && sel?.[1] === b && "outline outline-[1.5px] outline-brand text-ink")}
               style={{ background: c.n ? `color-mix(in srgb, var(--down) ${Math.round(10 + (c.sum / max) * 80)}%, transparent)` : "var(--soft2)" }}>{c.n || ""}</button>
           )),
         ])}

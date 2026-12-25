@@ -45,8 +45,8 @@ export function Kpis({ items, cols = "md:grid-cols-5", className }) {
       {items.map((k) => (
         <div key={k.label} className="min-w-0">
           <div className="label mb-1">{k.label}</div>
-          <div className={cn("whitespace-nowrap text-[22px] font-semibold tracking-[-0.01em] leading-tight", k.tone)}>{k.value}</div>
-          {k.sub && <div className="text-[13px] text-mute mt-1 truncate">{k.sub}</div>}
+          <div className={cn("whitespace-nowrap text-[22px] font-semibold tracking-[-0.01em] leading-tight", String(k.value).includes("$") && "amt", k.tone)}>{k.value}</div>
+          {k.sub && <div className="text-[13px] text-mute mt-1 truncate"><span className={cn(k.sub.includes("$") && "amt")}>{k.sub}</span></div>}
         </div>
       ))}
     </div>
