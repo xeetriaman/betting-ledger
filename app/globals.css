@@ -1,57 +1,54 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Two-colour identity: indigo → teal. Green/red are reserved for profit/loss. */
+/* Two colours: navy for reading, sky blue for anything you tap. Green and red mean money only. */
 :root {
-  --bg: #f6f7fb;
+  --bg: #f6f8fb;
   --surface: #ffffff;
-  --soft: #f1f3f9;
-  --soft2: #eceff6;
-  --ink: #141a2e;
-  --sub: #4a5270;
-  --mute: #8890a8;
-  --line: #e3e6f0;
-  --line2: #d5d9e6;
-  --brand1: #5b4cf0;
-  --brand2: #12b5a5;
-  --brand-ink: #4b3fd8;
-  --brandbg: #eeecff;
-  --up: #0a8f55;
-  --down: #e0413a;
-  --upbg: #e6f6ee;
-  --downbg: #fdecea;
-  --downink: #a3241e;
-  --bar: #b8bdd0;
-  --grid: #eef0f6;
+  --soft: #edf2f9;
+  --soft2: #e6edf6;
+  --ink: #14294b;
+  --sub: #43536e;
+  --mute: #5a6b86;
+  --line: #e1e8f1;
+  --line2: #c9d5e5;
+  --fill: #1f66d6;
+  --onfill: #ffffff;
+  --brand: #1f66d6;
+  --brandbg: #e3edfc;
+  --up: #12804a;
+  --down: #c5362f;
+  --upbg: #e2f4ea;
+  --downbg: #fdebe9;
+  --downink: #a02620;
+  --bar: #a9bddb;
   color-scheme: light;
 }
 .dark {
-  --bg: #0b0f1c;
-  --surface: #121829;
-  --soft: #182036;
-  --soft2: #1c2540;
-  --ink: #e9ecf7;
-  --sub: #b3bad3;
-  --mute: #7c84a3;
-  --line: #222b45;
-  --line2: #2d3756;
-  --brand1: #7c6cff;
-  --brand2: #2dd4bf;
-  --brand-ink: #a59bff;
-  --brandbg: #221f4a;
-  --up: #34d399;
-  --down: #ff6b61;
-  --upbg: #0f2a22;
-  --downbg: #34191a;
-  --downink: #ffb4ad;
-  --bar: #4a5372;
-  --grid: #1a2238;
+  --bg: #13223d;
+  --surface: #1b2e50;
+  --soft: #1b2e50;
+  --soft2: #223860;
+  --ink: #eef3fb;
+  --sub: #c3cfe2;
+  --mute: #a3b3cc;
+  --line: #2a4068;
+  --line2: #3a5380;
+  --fill: #7db4ff;
+  --onfill: #13223d;
+  --brand: #7db4ff;
+  --brandbg: #203a66;
+  --up: #5fd391;
+  --down: #ff8a80;
+  --upbg: #1c4a45;
+  --downbg: #47293a;
+  --downink: #ffc2bc;
+  --bar: #4f6a99;
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", monospace;
+  --font-sans: var(--font-dm), ui-sans-serif, system-ui, sans-serif;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-soft: var(--soft);
@@ -61,7 +58,7 @@
   --color-mute: var(--mute);
   --color-line: var(--line);
   --color-line2: var(--line2);
-  --color-brand: var(--brand-ink);
+  --color-brand: var(--brand);
   --color-brandbg: var(--brandbg);
   --color-up: var(--up);
   --color-down: var(--down);
@@ -73,16 +70,17 @@
 
 @layer base {
   html { -webkit-tap-highlight-color: transparent; background: var(--bg); }
-  body { @apply bg-bg text-ink font-sans antialiased text-[14px] leading-[1.45]; }
-  :focus-visible { outline: 2px solid var(--brand1); outline-offset: 1px; }
+  body { @apply bg-bg text-ink font-sans antialiased text-[15px] leading-[1.45]; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   ::selection { background: var(--brandbg); }
   input, select, button, textarea { font: inherit; color: inherit; }
+  input { caret-color: var(--brand); accent-color: var(--fill); }
 }
 
-@utility num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap; }
-@utility label { font-size: 11px; line-height: 1; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mute); font-weight: 500; }
-@utility bg-grad { background-image: linear-gradient(120deg, var(--brand1), var(--brand2)); color: #fff; }
-@utility text-grad { background-image: linear-gradient(120deg, var(--brand1), var(--brand2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* num: digits that line up in columns. Large standalone figures keep natural spacing. */
+@utility num { font-family: var(--font-digits), var(--font-dm), sans-serif; white-space: nowrap; }
+@utility label { font-size: 13px; line-height: 1.3; color: var(--mute); font-weight: 400; }
+@utility bg-fill { background: var(--fill); color: var(--onfill); }
 
 @keyframes sheet-in { from { transform: translateY(28px); opacity: 0; } }
 .sheet-in { animation: sheet-in 0.22s cubic-bezier(0.2, 0.9, 0.2, 1); }

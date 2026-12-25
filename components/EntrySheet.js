@@ -2,14 +2,14 @@
 // Full-screen entry form. Not a bottom drawer: the iPhone keyboard breaks drawers in Home Screen apps,
 // so the form sits at the top with Save always visible above the keyboard.
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Trash2 } from "lucide-react";
+import { Trash, Warning } from "@phosphor-icons/react";
 import { APPS, PROMO_APPS, label } from "@/lib/apps";
 import { useLedger } from "@/lib/ledger";
 import { fromLocalInput, money, toLocalInput } from "@/lib/format";
 import { thisWeek } from "@/lib/stats";
 import { AppTag, Button, Segmented, cn } from "./ui";
 
-const field = "h-12 w-full min-w-0 rounded-[8px] border border-line2 bg-surface px-3 text-[16px] outline-none focus:border-brand";
+const field = "h-12 w-full min-w-0 rounded-[12px] border border-line2 bg-surface px-3 text-[16px] outline-none focus:border-brand";
 
 export default function EntrySheet() {
   const { sheet, setSheet, tx, limit, add, update, remove, notify } = useLedger();
@@ -28,8 +28,9 @@ export default function EntrySheet() {
     if (!sheet) return;
     const r = editing;
     setType(r?.type || sheet.preset?.type || "deposit");
-    setApp(r?.app || sheet.preset?.app || "bet365");
-    setPromo(r?.promo || sheet.preset?.promo || "");
+    const from = r || (sheet.preset?.app ? sheet.preset : tx.find((t) => t.source === "app")) || {}; // new entries start on the app used last
+    setApp(from.app || "bet365");
+    setPromo(from.promo || "");
     setAmount(r ? String(Number(r.amount)) : "");
     setWhen(toLocalInput(r?.occurred_at || new Date()));
     setNote(r?.note || "");
@@ -79,28 +80,28 @@ export default function EntrySheet() {
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-bg sheet-in" role="dialog" aria-modal="true" aria-label={editing ? "Edit entry" : "New entry"}>
-      <header className="shrink-0 bg-surface border-b border-line pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto max-w-[560px] h-14 px-4 grid grid-cols-[1fr_auto_1fr] items-center">
-          <button type="button" className="justify-self-start text-[15px] text-sub" onClick={() => setSheet(null)}>Cancel</button>
-          <h2 className="text-[15px] font-semibold">{editing ? "Edit entry" : "New entry"}</h2>
-          <Button size="sm" className="justify-self-end rounded-[8px] px-4" onClick={save} disabled={!valid || busy}>{busy ? "Saving…" : "Save"}</Button>
+      <header className="shrink-0 border-b border-line pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto max-w-[560px] h-14 px-5 grid grid-cols-[1fr_auto_1fr] items-center">
+          <button type="button" className="justify-self-start text-[15px] font-semibold text-brand" onClick={() => setSheet(null)}>Cancel</button>
+          <h2 className="text-[17px] font-semibold">{editing ? "Edit entry" : "New entry"}</h2>
+          <Button size="sm" className="justify-self-end px-4" onClick={save} disabled={!valid || busy}>{busy ? "Saving…" : "Save"}</Button>
         </div>
       </header>
 
       <form onSubmit={save} className="flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto max-w-[560px] px-4 py-4 pb-[calc(24px+env(safe-area-inset-bottom))] grid gap-4">
-          <Segmented value={type} onChange={setType} options={[["deposit", "Deposit"], ["withdrawal", "Withdrawal"]]} className="w-full grid grid-cols-2 [&>button]:h-10 [&>button]:text-[14px]" />
+        <div className="mx-auto max-w-[560px] px-5 py-5 pb-[calc(24px+env(safe-area-inset-bottom))] grid gap-6">
+          <Segmented value={type} onChange={setType} options={[["deposit", "Deposit"], ["withdrawal", "Withdrawal"]]} className="w-full grid grid-cols-2 [&>button]:h-11 [&>button]:text-[15px]" />
 
-          <div className={cn("rounded-[12px] border bg-surface px-4 pt-3 pb-4", type === "deposit" ? "border-down/30" : "border-up/30")}>
+          <div>
             <div className="label mb-1">{type === "deposit" ? "Deposit amount" : "Withdrawal amount"}</div>
             <div className="flex items-baseline gap-1">
-              <span className="num text-[28px] text-mute">$</span>
-              <input inputMode="decimal" enterKeyHint="done" placeholder="0.00" value={amount} aria-label="Amount in dollars"
+              <span className="text-[42px] font-semibold text-mute">$</span>
+              <input autoFocus={!editing} inputMode="decimal" enterKeyHint="done" placeholder="0.00" value={amount} aria-label="Amount in dollars"
                 onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1").replace(/(\.\d{2}).+/, "$1"))}
-                className={cn("num h-14 flex-1 min-w-0 w-full bg-transparent text-[40px] font-medium outline-none placeholder:text-line2", type === "deposit" ? "text-down" : "text-up")} />
+                className={cn("h-14 flex-1 min-w-0 w-full bg-transparent text-[42px] font-semibold tracking-[-0.02em] outline-none placeholder:text-line2", type === "deposit" ? "text-down" : "text-up")} />
             </div>
             <div className="grid grid-cols-4 gap-2 mt-2">
-              {[10, 20, 50, 100].map((v) => <button type="button" key={v} onClick={() => setAmount(String(Math.round(((parseFloat(amount) || 0) + v) * 100) / 100))} className="h-9 rounded-[8px] bg-soft num text-[14px] active:scale-95 transition-transform">+{v}</button>)}
+              {[10, 20, 50, 100].map((v) => <button type="button" key={v} onClick={() => setAmount(String(Math.round(((parseFloat(amount) || 0) + v) * 100) / 100))} className="h-11 rounded-[12px] bg-soft2 num text-[15px] font-medium active:scale-95 transition-transform">+{v}</button>)}
             </div>
           </div>
 
@@ -109,8 +110,8 @@ export default function EntrySheet() {
             <div className="grid grid-cols-5 gap-2">
               {APPS.map((a) => (
                 <button type="button" key={a.id} onClick={() => setApp(a.id)} aria-pressed={app === a.id}
-                  className={cn("flex flex-col items-center gap-1.5 py-3 rounded-[10px] border text-[11.5px] font-medium transition-colors", app === a.id ? "border-transparent ring-2 ring-[var(--brand1)] bg-brandbg text-ink" : "border-line bg-surface text-sub")}>
-                  <AppTag app={a.id} size={28} />{a.id === "Promo" ? "Promo" : a.name}
+                  className={cn("flex flex-col items-center gap-1.5 py-3 min-w-0 rounded-[12px] border text-[13px] tracking-[-0.02em] transition-colors", app === a.id ? "border-brand bg-brandbg text-brand font-semibold" : "border-line text-sub")}>
+                  <AppTag app={a.id} size={32} />{a.id === "Promo" ? "Promo" : a.name}
                 </button>
               ))}
             </div>
@@ -119,21 +120,21 @@ export default function EntrySheet() {
           {app === "Promo" && (
             <div>
               <input className={field} value={promo} onChange={(e) => setPromo(e.target.value)} placeholder="Promo app name, e.g. Boost Bet" aria-label="Promo app name" />
-              {promos.length > 0 && <div className="flex flex-wrap gap-1.5 mt-2 max-h-[120px] overflow-y-auto">{promos.map((p) => <button type="button" key={p} onClick={() => setPromo(p)} className={cn("h-8 px-3 rounded-full border text-[12.5px]", promo === p ? "bg-grad border-transparent" : "border-line2 text-sub bg-surface")}>{p}</button>)}</div>}
+              {promos.length > 0 && <div className="flex flex-wrap gap-1.5 mt-2 max-h-[132px] overflow-y-auto">{promos.map((p) => <button type="button" key={p} onClick={() => setPromo(p)} className={cn("h-9 px-3 rounded-[12px] border text-[13px]", promo === p ? "bg-brandbg border-transparent text-brand font-semibold" : "border-line2 text-sub")}>{p}</button>)}</div>}
             </div>
           )}
 
-          {over && <div className="flex gap-2 items-start rounded-[10px] bg-downbg text-downink text-[13.5px] p-3"><AlertTriangle size={17} className="shrink-0 mt-0.5" /><span>This takes your week to <b className="num">{money(after)}</b> — <b className="num">{money(after - limit)}</b> over your {money(limit, 0)} limit.</span></div>}
+          {over && <div className="flex gap-2 items-start rounded-[12px] bg-downbg text-downink p-3"><Warning size={20} className="shrink-0 mt-0.5" /><span>This takes your week to <b className="num">{money(after)}</b>, <b className="num">{money(after - limit)}</b> over your {money(limit, 0)} limit.</span></div>}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="min-w-0"><span className="label block mb-2">Date & time</span><input type="datetime-local" className={field} value={when} onChange={(e) => setWhen(e.target.value)} required /></label>
             <label className="min-w-0"><span className="label block mb-2">Note</span><input className={field} value={note} enterKeyHint="done" onChange={(e) => setNote(e.target.value)} placeholder="Optional" /></label>
           </div>
-          {editing?.approx && <p className="text-[12.5px] text-mute -mt-2">From {editing.note || "a monthly total"} — exact date unknown.</p>}
-          {err && <p className="text-down text-[13.5px]" role="alert">{err}</p>}
+          {editing?.approx && <p className="text-[13px] text-mute -mt-2">From {editing.note || "a monthly total"}. Exact date unknown.</p>}
+          {err && <p className="text-down text-[13px]" role="alert">{err}</p>}
 
-          <Button size="lg" className="w-full rounded-[10px]" disabled={!valid || busy}>{busy ? "Saving…" : editing ? "Save changes" : `Save ${type}`}</Button>
-          {editing && <Button type="button" variant="danger" size="lg" className="w-full rounded-[10px]" onClick={del} disabled={busy}><Trash2 size={16} />{confirmDel ? `Tap again to delete ${label(editing)} ${money(editing.amount)}` : "Delete entry"}</Button>}
+          <Button size="lg" className="w-full" disabled={!valid || busy}>{busy ? "Saving…" : editing ? "Save changes" : `Save ${type}`}</Button>
+          {editing && <Button type="button" variant="danger" size="lg" className="w-full" onClick={del} disabled={busy}><Trash size={16} />{confirmDel ? `Tap again to delete ${label(editing)} ${money(editing.amount)}` : "Delete entry"}</Button>}
         </div>
       </form>
     </div>

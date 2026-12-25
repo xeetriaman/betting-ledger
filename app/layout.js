@@ -1,9 +1,12 @@
-import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import { DM_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { themeScript } from "@/lib/themeScript";
+import IconStyle from "@/components/IconStyle";
 
-const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-plex", display: "swap" });
-const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex-mono", display: "swap" });
+const dm = DM_Sans({ subsets: ["latin"], variable: "--font-dm", display: "swap" });
+// DM Sans has no tabular figures, so tables use its digits set to one width (OFL, see app/fonts).
+const digits = localFont({ src: [{ path: "./fonts/ledger-digits-400.woff2", weight: "400 500" }, { path: "./fonts/ledger-digits-600.woff2", weight: "600 700" }], variable: "--font-digits", adjustFontFallback: false, display: "swap" });
 
 export const metadata = {
   title: "Ledger",
@@ -15,13 +18,13 @@ export const metadata = {
   },
   robots: { index: false, follow: false },
 };
-export const viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f6f7fb" }, { media: "(prefers-color-scheme: dark)", color: "#0b0f1c" }], width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f6f8fb" }, { media: "(prefers-color-scheme: dark)", color: "#13223d" }], width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en-AU" className={`${plex.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en-AU" className={`${dm.variable} ${digits.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
-      <body>{children}</body>
+      <body><IconStyle>{children}</IconStyle></body>
     </html>
   );
 }

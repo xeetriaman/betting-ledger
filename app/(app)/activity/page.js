@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { MagnifyingGlass } from "@phosphor-icons/react";
 import { APPS, label } from "@/lib/apps";
 import { useLedger } from "@/lib/ledger";
 import { money, signed } from "@/lib/format";
@@ -25,26 +25,26 @@ export default function Activity() {
 
   return (
     <>
-      <div className="flex items-end justify-between gap-3 mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <h1 className="text-[22px] font-semibold tracking-tight">Activity</h1>
-        <Segmented value={type} onChange={setType} options={[["all", "All"], ["deposit", "In"], ["withdrawal", "Out"]]} />
+        <Segmented value={type} onChange={setType} options={[["all", "All"], ["deposit", "Deposits"], ["withdrawal", "Withdrawals"]]} />
       </div>
-      <div className="flex flex-col md:flex-row gap-2 mb-4">
-        <label className="relative flex-1"><Search size={15} className="absolute left-3 top-3 text-mute" />
-          <input className="h-10 w-full rounded-[10px] border border-line2 pl-9 pr-3 text-[16px] md:text-[14px] outline-none focus:border-brand" placeholder="Search app, note or amount" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
+      <div className="grid gap-3 mb-8">
+        <label className="relative flex-1"><MagnifyingGlass size={20} className="absolute left-3 top-3 text-mute" />
+          <input className="h-11 w-full rounded-[12px] border border-line2 bg-surface pl-10 pr-3 text-[16px] placeholder:text-mute outline-none focus:border-brand" placeholder="Search app, note or amount" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
         </label>
-        <div className="flex border border-line2 rounded-[10px] overflow-x-auto">
-          <button onClick={() => setApp("")} className={cn("h-10 px-3 text-[12.5px] border-r border-line2", !app ? "bg-grad" : "text-sub")}>All</button>
-          {APPS.map((a) => <button key={a.id} onClick={() => setApp(app === a.id ? "" : a.id)} className={cn("h-10 px-3 text-[12.5px] border-r border-line2 last:border-r-0 inline-flex items-center gap-1.5 whitespace-nowrap", app === a.id ? "bg-grad" : "text-sub")}><AppTag app={a.id} size={16} />{a.id === "Promo" ? "Promo" : a.name}</button>)}
+        <div className="flex gap-2 overflow-x-auto -mx-5 px-5 md:mx-0 md:px-0">
+          <button onClick={() => setApp("")} className={cn("h-10 px-4 rounded-[12px] border text-[13px]", !app ? "bg-brandbg border-transparent text-brand font-semibold" : "border-line2 text-sub")}>All</button>
+          {APPS.map((a) => <button key={a.id} onClick={() => setApp(app === a.id ? "" : a.id)} className={cn("h-10 px-3 rounded-[12px] border text-[13px] inline-flex items-center gap-2 whitespace-nowrap", app === a.id ? "bg-brandbg border-transparent text-brand font-semibold" : "border-line2 text-sub")}><AppTag app={a.id} size={20} />{a.id === "Promo" ? "Promo" : a.name}</button>)}
         </div>
       </div>
-      <Kpis cols="md:grid-cols-4" className="mb-4" items={[
+      <Kpis cols="md:grid-cols-4" className="mb-8" items={[
         { label: "Entries", value: rows.length },
-        { label: "In", value: money(t.dep) },
-        { label: "Out", value: money(t.wd) },
+        { label: "Deposited", value: money(t.dep) },
+        { label: "Withdrawn", value: money(t.wd) },
         { label: "Net", value: signed(t.net), tone: toneOf(t.net) },
       ]} />
-      <Panel title="Transactions" right={<span className="text-[11px] text-mute">Tap a row to edit</span>} flush><TxTable rows={rows} limit={more} /></Panel>
+      <Panel title="Transactions" right={<span className="text-[13px] text-mute">Tap a row to edit</span>}><TxTable rows={rows} limit={more} /></Panel>
       {rows.length > more && <Button variant="outline" className="w-full mt-3" onClick={() => setMore(more + 200)}>Show more</Button>}
     </>
   );
