@@ -82,9 +82,19 @@
 @utility label { font-size: 13px; line-height: 1.3; color: var(--mute); font-weight: 400; }
 /* Private mode: blur anything that shows money. Mark amounts with num or amt. */
 .private :is(.num, .amt, [class*="recharts-yAxis"] text, .recharts-tooltip-wrapper) { filter: blur(7px); user-select: none; }
+.private .time-axis [class*="recharts-yAxis"] text { filter: none; }
+
+/* Charts take focus when tapped; only show the ring for keyboard users. */
+.recharts-wrapper :focus:not(:focus-visible), .recharts-surface:focus:not(:focus-visible) { outline: none; }
+.recharts-surface:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
 
 @utility bg-fill { background: var(--fill); color: var(--onfill); }
 
 @keyframes sheet-in { from { transform: translateY(28px); opacity: 0; } }
 .sheet-in { animation: sheet-in 0.22s cubic-bezier(0.2, 0.9, 0.2, 1); }
+@keyframes fade-in { from { opacity: 0; transform: translateY(6px); } }
+.fade-in { animation: fade-in 0.25s ease-out; }
+/* Meters and bars draw in from the left, then glide to new values. */
+@keyframes grow-x { from { transform: scaleX(0); } }
+.grow-x { transform-origin: left; animation: grow-x 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); transition: width 0.35s ease-out; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

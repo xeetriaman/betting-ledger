@@ -1,12 +1,13 @@
 "use client";
 import { useMemo, useState } from "react";
 import { MagnifyingGlass } from "@phosphor-icons/react";
-import { APPS, label } from "@/lib/apps";
+import { label } from "@/lib/apps";
 import { useLedger } from "@/lib/ledger";
 import { money, signed } from "@/lib/format";
 import { totals } from "@/lib/stats";
+import AppFilter from "@/components/AppFilter";
 import TxTable from "@/components/TxTable";
-import { AppTag, Button, Kpis, Panel, Segmented, Skeleton, cn, toneOf } from "@/components/ui";
+import { Button, Kpis, Panel, Segmented, Skeleton, toneOf } from "@/components/ui";
 
 export default function Activity() {
   const { tx, loading } = useLedger();
@@ -33,10 +34,7 @@ export default function Activity() {
         <label className="relative flex-1"><MagnifyingGlass size={20} className="absolute left-3 top-3 text-mute" />
           <input className="h-11 w-full rounded-[12px] border border-line2 bg-surface pl-10 pr-3 text-[16px] placeholder:text-mute outline-none focus:border-brand" placeholder="Search app, note or amount" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
         </label>
-        <div className="flex gap-2 overflow-x-auto -mx-5 px-5 md:mx-0 md:px-0">
-          <button onClick={() => setApp("")} className={cn("h-10 px-4 rounded-[12px] border text-[13px]", !app ? "bg-brandbg border-transparent text-brand font-semibold" : "border-line2 text-sub")}>All</button>
-          {APPS.map((a) => <button key={a.id} onClick={() => setApp(app === a.id ? "" : a.id)} className={cn("h-10 px-3 rounded-[12px] border text-[13px] inline-flex items-center gap-2 whitespace-nowrap", app === a.id ? "bg-brandbg border-transparent text-brand font-semibold" : "border-line2 text-sub")}><AppTag app={a.id} size={20} />{a.id === "Promo" ? "Promo" : a.name}</button>)}
-        </div>
+        <AppFilter value={app} onChange={setApp} />
       </div>
       <Kpis cols="md:grid-cols-4" className="mb-8" items={[
         { label: "Entries", value: rows.length },

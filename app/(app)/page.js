@@ -9,6 +9,7 @@ import { byApp, cumulative, dated, inRange, totals } from "@/lib/stats";
 import { friendlyWebAuthnError, hasPasskeyHere, passkeySupported, registerPasskey } from "@/lib/passkey";
 import { NetLine } from "@/components/Charts";
 import DataTable from "@/components/DataTable";
+import Amount from "@/components/Amount";
 import TxTable from "@/components/TxTable";
 import { GoalsAndBreaks, MonthTracker, WeekTracker } from "@/components/Trackers";
 import { AppTag, Button, Panel, Segmented, Skeleton, cn, toneOf } from "@/components/ui";
@@ -74,7 +75,7 @@ export default function Overview() {
 
       <section aria-label="Profit and loss">
         <div className="label">{NET[range]}</div>
-        <div className={cn("amt whitespace-nowrap text-[42px] font-semibold tracking-[-0.02em] leading-[1.15]", toneOf(t.net))}>{signed(t.net)}</div>
+        <div className={cn("whitespace-nowrap text-[42px] font-semibold tracking-[-0.02em] leading-[1.15]", toneOf(t.net))}><Amount value={t.net} signed /></div>
         <div className="amt text-mute text-[13px] mb-4">Deposited {money(t.dep)}, withdrew {money(t.wd)}</div>
         <NetLine key={range} data={curve} />
         <Segmented value={range} onChange={setRange} options={RANGES} className="mt-3 w-full md:w-auto grid grid-cols-4 md:inline-flex" />

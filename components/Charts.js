@@ -5,10 +5,11 @@ import { fmtDay, fmtMonth, money, signed } from "@/lib/format";
 import { BLOCKS } from "@/lib/stats";
 import { cn } from "./ui";
 
-const UP = "var(--up)", DOWN = "var(--down)", GRID = "var(--line)", TICK = { fill: "var(--mute)", fontSize: 13 };
-const yfmt = (v) => (Math.abs(v) >= 1000 ? `${v < 0 ? "−" : ""}$${(Math.abs(v) / 1000).toFixed(1)}k` : `${v < 0 ? "−" : ""}$${Math.abs(v)}`);
+export const TICK = { fill: "var(--mute)", fontSize: 13 };
+const UP = "var(--up)", DOWN = "var(--down)", GRID = "var(--line)";
+export const yfmt = (v) => (Math.abs(v) >= 1000 ? `${v < 0 ? "−" : ""}$${(Math.abs(v) / 1000).toFixed(1)}k` : `${v < 0 ? "−" : ""}$${Math.abs(v)}`);
 
-function Tip({ active, payload, render }) {
+export function Tip({ active, payload, render }) {
   if (!active || !payload?.length) return null;
   return <div className="bg-surface border border-line2 rounded-[12px] px-3 py-2 text-[13px] shadow-lg text-ink">{render(payload[0].payload)}</div>;
 }
@@ -43,26 +44,27 @@ export function MonthBars({ data }) {
           <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis dataKey="label" tick={TICK} tickLine={false} axisLine={false} />
           <YAxis orientation="right" tick={TICK} tickLine={false} axisLine={false} width={52} tickFormatter={yfmt} />
-          <Tooltip cursor={{ fill: "var(--soft)" }} content={<Tip render={(p) => <><div className="text-mute">{fmtMonth(p.k, true)}</div><div>In <b className="num">{money(p.dep)}</b></div><div>Out <b className="num">{money(p.wd)}</b></div><div>Net <b className={cn("num", p.net < 0 ? "text-down" : "text-up")}>{signed(p.net)}</b></div></>} />} />
-          <Bar dataKey="dep" fill={DOWN} maxBarSize={22} radius={[4, 4, 0, 0]} isAnimationActive={false} />
-          <Bar dataKey="wd" fill={UP} maxBarSize={22} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+          <Tooltip cursor={{ fill: "var(--soft)", stroke: "none" }} content={<Tip render={(p) => <><div className="text-mute">{fmtMonth(p.k, true)}</div><div>In <b className="num">{money(p.dep)}</b></div><div>Out <b className="num">{money(p.wd)}</b></div><div>Net <b className={cn("num", p.net < 0 ? "text-down" : "text-up")}>{signed(p.net)}</b></div></>} />} />
+          <Bar dataKey="dep" fill={DOWN} maxBarSize={22} radius={[4, 4, 0, 0]} animationDuration={450} animationEasing="ease-out" />
+          <Bar dataKey="wd" fill={UP} maxBarSize={22} radius={[4, 4, 0, 0]} animationDuration={450} animationEasing="ease-out" />
         </BarChart>
       </ResponsiveContainer>
     </div>
   );
 }
 
-export function WeekBars({ data, limit }) {
+// Tap a week to open it. Leave limit null when it does not apply (a single app).
+export function WeekBars({ data, limit, selected, onSelect }) {
   return (
     <div style={{ height: 240 }}>
       <ResponsiveContainer>
-        <BarChart data={data} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
+        <BarChart data={data} margin={{ top: 8, right: 0, left: 0, bottom: 0 }} className="cursor-pointer" onClick={(s) => { const d = data[Number(s?.activeTooltipIndex)]; if (d) onSelect(d.k); }}>
           <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis dataKey="label" tick={TICK} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={14} />
           <YAxis orientation="right" tick={TICK} tickLine={false} axisLine={false} width={52} tickFormatter={yfmt} />
-          <ReferenceLine y={limit} stroke="var(--brand)" strokeDasharray="4 3" ifOverflow="extendDomain" />
-          <Tooltip cursor={{ fill: "var(--soft)" }} content={<Tip render={(p) => <><div className="text-mute">Week of {p.label}</div><b className="num">{money(p.dep)}</b> deposited{p.dep > limit && <div className="text-down">{money(p.dep - limit)} over limit</div>}</>} />} />
-          <Bar dataKey="dep" maxBarSize={30} radius={[4, 4, 0, 0]} isAnimationActive={false}>{data.map((d) => <Cell key={d.k} fill={d.dep > limit ? DOWN : "var(--bar)"} />)}</Bar>
+          {limit !== null && <ReferenceLine y={limit} stroke="var(--brand)" strokeDasharray="4 3" ifOverflow="extendDomain" />}
+          <Tooltip cursor={{ fill: "var(--soft)", stroke: "none" }} content={<Tip render={(p) => <><div className="text-mute">Week of {p.label}</div><b className="num">{money(p.dep)}</b> deposited{limit !== null && p.dep > limit && <div className="text-down">{money(p.dep - limit)} over limit</div>}</>} />} />
+          <Bar dataKey="dep" maxBarSize={30} radius={[4, 4, 0, 0]} animationDuration={450} animationEasing="ease-out">{data.map((d) => <Cell key={d.k} fill={limit !== null && d.dep > limit ? DOWN : "var(--bar)"} fillOpacity={selected && selected !== d.k ? 0.35 : 1} />)}</Bar>
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -86,12 +88,12 @@ export function Heatmap({ grid }) {
           ...row.map((c, b) => (
             <button key={`${d}-${b}`} onMouseEnter={() => setSel([d, b])} onClick={() => setSel([d, b])}
               aria-label={`${DAYL[d]} ${BLOCKS[b]}: ${c.n} deposits, ${money(c.sum)}`}
-              className={cn("h-9 rounded-[8px] text-[13px] text-transparent hover:text-ink", sel?.[0] === d && sel?.[1] === b && "outline outline-[1.5px] outline-brand text-ink")}
-              style={{ background: c.n ? `color-mix(in srgb, var(--down) ${Math.round(10 + (c.sum / max) * 80)}%, transparent)` : "var(--soft2)" }}>{c.n || ""}</button>
+              className={cn("h-9 rounded-[8px] text-[13px] transition-colors", sel?.[0] === d && sel?.[1] === b && "outline outline-[1.5px] outline-ink")}
+              style={{ background: c.n ? `color-mix(in srgb, var(--brand) ${Math.round(15 + (c.sum / max) * 85)}%, var(--bg))` : "var(--soft2)" }} />
           )),
         ])}
       </div>
-      <p className="text-[13px] text-sub mt-3 min-h-5">{cur ? <>{DAYL[sel[0]]} {BLOCKS[sel[1]]}, <b className="num">{cur.n}</b> deposits, <b className="num">{money(cur.sum)}</b></> : "Shade = money deposited. Hover or tap a cell."}</p>
+      <p className="text-[13px] text-sub mt-3 min-h-5">{cur ? <>{DAYL[sel[0]]} {BLOCKS[sel[1]]}, <b className="num">{cur.n}</b> deposits, <b className="num">{money(cur.sum)}</b></> : "Stronger blue means more deposited. Tap a square to see it."}</p>
     </div>
   );
 }
@@ -103,7 +105,7 @@ export function Bars({ rows, color }) {
       {rows.map((r) => (
         <div key={r.k} className="grid items-center gap-3 py-3 text-[15px]" style={{ gridTemplateColumns: "96px minmax(0,1fr) 96px" }}>
           <span className="truncate">{r.k}</span>
-          <span className="h-2 bg-soft2 rounded-full overflow-hidden"><i className="block h-full rounded-full" style={{ width: `${(Math.abs(r.v) / max) * 100}%`, background: color || (r.v < 0 ? DOWN : UP) }} /></span>
+          <span className="h-2 bg-soft2 rounded-full overflow-hidden"><i className="grow-x block h-full rounded-full" style={{ width: `${(Math.abs(r.v) / max) * 100}%`, background: color || (r.v < 0 ? DOWN : UP) }} /></span>
           <span className={cn("num text-right", !color && (r.v < 0 ? "text-down" : "text-up"))}>{r.lab ?? signed(r.v)}</span>
         </div>
       ))}

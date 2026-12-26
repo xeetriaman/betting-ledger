@@ -12,7 +12,7 @@ const big = "amt whitespace-nowrap text-[22px] font-semibold tracking-[-0.01em] 
 function Meter({ value, max, label, over }) {
   return (
     <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.min(value, max)} className="mt-4 h-2 bg-soft2 rounded-full overflow-hidden">
-      <i className={cn("block h-full rounded-full", over ? "bg-down" : "bg-fill")} style={{ width: `${Math.min(100, (value / (max || 1)) * 100)}%` }} />
+      <i className={cn("grow-x block h-full rounded-full", over ? "bg-down" : "bg-fill")} style={{ width: `${Math.min(100, (value / (max || 1)) * 100)}%` }} />
     </div>
   );
 }
