@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { DownloadSimple, ScanSmiley, SignOut, Trash } from "@phosphor-icons/react";
+import { DownloadSimple, LinkSimple, ScanSmiley, SignOut, Trash } from "@phosphor-icons/react";
 import { supabase } from "@/lib/supabase";
 import { useLedger } from "@/lib/ledger";
 import { fmtDay, dayKey, toLocalInput } from "@/lib/format";
@@ -15,12 +15,28 @@ export default function SettingsPage() {
   const [msg, setMsg] = useState("");
   const [canFace, setCanFace] = useState(false);
   const { theme, setTheme } = useTheme();
+  const [code, setCode] = useState("");
+  const [linkMsg, setLinkMsg] = useState("");
 
   const loadKeys = async () => { const { data } = await supabase.from("passkeys").select("id, device, created_at, last_used_at").order("created_at"); setKeys(data || []); };
   useEffect(() => { loadKeys(); setCanFace(passkeySupported()); }, []);
 
   async function addKey() { setMsg(""); try { await registerPasskey(); await loadKeys(); notify("Face ID is on for this device"); } catch (e) { setMsg(friendlyWebAuthnError(e)); } }
   async function delKey(id) { await supabase.from("passkeys").delete().eq("id", id); forgetPasskeyHere(); await loadKeys(); notify("Face ID removed"); }
+
+  // The md_link_* functions live in the matchday-engine repo (db/2026-12-28_ledger_link_and_bets.sql).
+  async function getCode() {
+    setLinkMsg("");
+    const { data, error } = await supabase.rpc("md_link_code");
+    if (error) return setLinkMsg("Couldn't get a code. Try again in a moment.");
+    setCode(data.match(/.{4}/g).join("-"));
+  }
+  async function cutLinks() {
+    if (!confirm("Disconnect Matchday Engine everywhere?")) return;
+    const { error } = await supabase.rpc("md_link_cut");
+    if (error) return setLinkMsg("Couldn't disconnect. Try again in a moment.");
+    setCode(""); notify("Matchday Engine disconnected");
+  }
 
   function exportCsv() {
     const head = "date,time,app,promo_app,type,amount,note";
@@ -54,6 +70,18 @@ export default function SettingsPage() {
             {msg && <p className="text-down text-[13px] mt-2">{msg}</p>}
           </div>
         </Panel>
+
+        <div id="matchday" className="scroll-mt-20">
+          <Panel title="Matchday Engine">
+            <p className="text-[13px] text-sub mb-3">Lets Matchday Engine show your totals beside your bet slips. It can read your deposits, withdrawals and limits, and can't change them.</p>
+            {code && <p className="mb-3" role="status"><span className="num block text-[22px] font-semibold tracking-wide select-all">{code}</span><span className="text-[13px] text-mute">Type this in Matchday Engine, My bets, Money. Works once, for ten minutes.</span></p>}
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="outline" onClick={getCode}><LinkSimple size={16} />{code ? "New code" : "Get a code"}</Button>
+              <Button variant="ghost" onClick={cutLinks}>Disconnect</Button>
+            </div>
+            {linkMsg && <p className="text-down text-[13px] mt-2" role="alert">{linkMsg}</p>}
+          </Panel>
+        </div>
 
         <Panel title="Data">
           <p className="text-[13px] text-sub mb-3">{tx.length} entries. Download them any time as a spreadsheet file.</p>
